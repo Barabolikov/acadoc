@@ -75,6 +75,26 @@ class RegistrationTest extends TestCase
             ->assertSee('Зареєструватися');
     }
 
+    public function test_registration_role_state_only_uses_allowed_values(): void
+    {
+        User::factory()->create(['email' => 'petrenko@example.com']);
+
+        $this->from('/')->register([
+            'requested_role' => "teacher' }; alert(1); //",
+            'password' => 'abcd',
+        ])->assertRedirect('/')->assertSessionHasErrorsIn('register', ['requested_role', 'password']);
+
+        $this->get('/')->assertSee("x-data=\"{ role: 'student' }\"", false)
+            ->assertDontSee('alert(1)', false);
+
+        $this->from('/')->register([
+            'requested_role' => 'teacher',
+            'password' => 'abcd',
+        ])->assertRedirect('/')->assertSessionHasErrorsIn('register', 'password');
+
+        $this->get('/')->assertSee("x-data=\"{ role: 'teacher' }\"", false);
+    }
+
     public function test_admin_approves_teacher_request(): void
     {
         $admin = User::factory()->create();

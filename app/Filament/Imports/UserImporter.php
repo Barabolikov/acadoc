@@ -2,47 +2,51 @@
 
 namespace App\Filament\Imports;
 
+use App\Models\Department;
+use App\Models\Group;
 use App\Models\User;
 use Filament\Actions\Imports\ImportColumn;
 use Filament\Actions\Imports\Importer;
 use Filament\Actions\Imports\Models\Import;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Number;
 
 class UserImporter extends Importer
 {
     protected static ?string $model = User::class;
 
-
-
     public static function getColumns(): array
     {
         return [
-            \Filament\Actions\Imports\ImportColumn::make('name')
+            ImportColumn::make('name')
                 ->requiredMapping()
                 ->rules(['required', 'max:255'])
                 ->label('ПІБ'),
 
-            \Filament\Actions\Imports\ImportColumn::make('email')
+            ImportColumn::make('email')
                 ->requiredMapping()
                 ->rules(['required', 'email', 'max:255'])
                 ->label('Електронна пошта'),
-            \Filament\Actions\Imports\ImportColumn::make('department')
+
+            ImportColumn::make('department')
                 ->label('Відділення/Кафедра')
-                ->fillRecordUsing(fn () => null), // <--- Додаємо цей рядок
-            \Filament\Actions\Imports\ImportColumn::make('group')
+                ->fillRecordUsing(fn() => null),
+
+            ImportColumn::make('group')
                 ->label('Група')
-                ->fillRecordUsing(fn () => null), // <--- Додаємо цей рядок
-            \Filament\Actions\Imports\ImportColumn::make('roles')
+                ->fillRecordUsing(fn() => null),
+
+            ImportColumn::make('roles')
                 ->label('Ролі (через кому)')
-                ->fillRecordUsing(fn () => null), // <--- Додаємо цей рядок
+                ->fillRecordUsing(fn() => null),
         ];
     }
 
-    public function resolveRecord(): ?\App\Models\User
+    public function resolveRecord(): ?User
     {
         try {
             // 1. Шукаємо або створюємо користувача за email
-            $user = \App\Models\User::firstOrNew([
+            $user = User::firstOrNew([
                 'email' => $this->data['email'],
             ]);
 
@@ -53,30 +57,26 @@ class UserImporter extends Importer
             }
 
             // 3. ПРИВ'ЯЗКА КАФЕДРИ
-            if (!empty($this->data['department'])) {
-                $dept = \App\Models\Department::where('name', $this->data['department'])->first();
+            if (! empty($this->data['department'])) {
+                $dept = Department::where('name', $this->data['department'])->first();
                 if ($dept) {
                     $user->department_id = $dept->id;
                 }
             }
 
             // 4. ПРИВ'ЯЗКА ГРУПИ
-            if (!empty($this->data['group'])) {
-                $group = \App\Models\Group::where('name', $this->data['group'])->first();
+            if (! empty($this->data['group'])) {
+                $group = Group::where('name', $this->data['group'])->first();
                 if ($group) {
                     $user->group_id = $group->id;
                 }
             }
 
             return $user;
-
-        } catch (\Exception $e) {
-            // Записуємо ТОЧНУ причину в лог
-            \Log::error('ПОМИЛКА ЗБЕРЕЖЕННЯ КОРИСТУВАЧА: ' . $e->getMessage() . ' (Рядок: ' . $e->getLine() . ')');
+        } catch (\Throwable $e) {
+            Log::error('ПОМИЛКА ЗБЕРЕЖЕННЯ КОРИСТУВАЧА: ' . $e->getMessage() . ' (Рядок: ' . $e->getLine() . ')');
             throw $e;
         }
-
-        return $user;
     }
 
     public static function getCompletedNotificationBody(Import $import): string
@@ -89,20 +89,20 @@ class UserImporter extends Importer
 
         return $body;
     }
+
     protected function afterSave(): void
     {
         try {
-            if (!empty($this->data['roles'])) {
+            if (! empty($this->data['roles'])) {
                 $roleNames = array_map('trim', explode(',', $this->data['roles']));
 
-                /** @var \App\Models\User $user */
+                /** @var User $user */
                 $user = $this->record;
                 $user->syncRoles($roleNames);
             }
-        } catch (\Exception $e) {
-            // Примусово пишемо помилку червоним у лог!
-            \Log::error('ПОМИЛКА ІМПОРТУ РОЛЕЙ: ' . $e->getMessage());
-            throw $e; // Кидаємо помилку далі
+        } catch (\Throwable $e) {
+            Log::error('ПОМИЛКА ІМПОРТУ РОЛЕЙ: ' . $e->getMessage());
+            throw $e;
         }
     }
 }

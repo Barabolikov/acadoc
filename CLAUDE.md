@@ -11,7 +11,7 @@ Acadoc is an academic document platform for a Ukrainian college (Konotop), used 
 - `composer setup`: full first-time setup (install, `.env`, key, migrate, npm build)
 - `composer dev`: runs `artisan serve`, the queue listener, `pail` logs and Vite all at once
 - `php artisan serve`: just the web server (the app lives under XAMPP at `G:\xampp\htdocs\acadoc`)
-- `php artisan migrate --seed`: creates the tables and seeds `test@example.com`
+- `php artisan migrate --seed`: creates the tables and runs the database seeders
 - `composer test` or `php artisan test`: runs all tests
 - `php artisan test --filter=TestName`: runs a single test
 - `vendor/bin/pint`: code style (Laravel Pint)

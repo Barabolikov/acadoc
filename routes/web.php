@@ -6,7 +6,7 @@ use App\Http\Controllers\NormControlController;
 use App\Http\Controllers\PremiumController;
 
 Route::get('/', function () {
-    return view('index');
+    return view('index.index');
 });
 
 Route::view('/rules', 'rules')->name('rules');

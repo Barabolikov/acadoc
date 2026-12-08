@@ -51,7 +51,7 @@ class NormControlController extends Controller
 
     public static function premiumMessage(): string
     {
-        return 'Автоматичне виправлення помилок доступне користувачам зі статусом «Преміум». '.\App\Models\Payment::howToGet();
+        return 'Автоматичне виправлення помилок доступне користувачам зі статусом «Преміум». ' . \App\Models\Payment::howToGet();
     }
 
     /** Скільки прикладів однієї помилки форматування показувати у звіті */
@@ -139,6 +139,8 @@ class NormControlController extends Controller
 
     public function index(Request $request)
     {
+        self::purgeOldFixedFiles();
+
         return view('norm-control.index', [
             'remainingChecks' => $request->user()->remainingChecksToday(),
             'dailyLimit' => User::STUDENT_DAILY_CHECKS,
@@ -222,9 +224,11 @@ class NormControlController extends Controller
             $themeXml = null;
             preg_match_all('/<Relationship\b[^>]*>/', $zip->getFromName('word/_rels/document.xml.rels') ?: '', $relTags);
             foreach ($relTags[0] as $tag) {
-                if (!preg_match('/Type="[^"]*\/(header|footer|theme)"/', $tag, $relType)
+                if (
+                    !preg_match('/Type="[^"]*\/(header|footer|theme)"/', $tag, $relType)
                     || !preg_match('/\bId="([^"]+)"/', $tag, $relId)
-                    || !preg_match('/Target="([^"]+)"/', $tag, $relTarget)) {
+                    || !preg_match('/Target="([^"]+)"/', $tag, $relTarget)
+                ) {
                     continue;
                 }
                 $partPath = str_starts_with($relTarget[1], '/') ? ltrim($relTarget[1], '/') : 'word/' . $relTarget[1];
@@ -272,9 +276,14 @@ class NormControlController extends Controller
             $checkDate = date('d.m.Y H:i');
 
             $structure = [
-                'hasTitle' => false, 'taskIndex' => -1, 'tocIndex' => -1,
-                'introIndex' => -1, 'conclusionsIndex' => -1, 'referencesIndex' => -1,
-                'appendicesIndex' => -1, 'isOrderValid' => false,
+                'hasTitle' => false,
+                'taskIndex' => -1,
+                'tocIndex' => -1,
+                'introIndex' => -1,
+                'conclusionsIndex' => -1,
+                'referencesIndex' => -1,
+                'appendicesIndex' => -1,
+                'isOrderValid' => false,
                 'conclusionsTitle' => null,
                 'referencesTitle' => null,
                 'usesPronounI' => false,
@@ -410,6 +419,7 @@ class NormControlController extends Controller
                     }
 
                     // Додатки: «ДОДАТОК А» + назва наступним рядком
+                    $appendixMatch = [];
                     $isAppendixHeading = !$isTocEntry && !$inTable && $looksLikeHeading
                         && preg_match('/^ДОДАТОК(?!\p{L}{2})\s*(.*)$/u', $upperLine, $appendixMatch);
                     if ($isAppendixHeading) {
@@ -466,17 +476,19 @@ class NormControlController extends Controller
 
                     // Крапки та Суржик/Я
                     if ($isHeadingLine && mb_substr($lineText, -1) === '.' && !preg_match('/^[\d\.\s]+$/', $lineText)) {
-                        $actionableErrors[] = [ 'type' => 'Оформлення (Заголовки)', 'message' => 'Приберіть крапку в кінці.', 'location' => $currentSection, 'context' => $lineText ];
+                        $actionableErrors[] = ['type' => 'Оформлення (Заголовки)', 'message' => 'Приберіть крапку в кінці.', 'location' => $currentSection, 'context' => $lineText];
                         $planFix($pi, $lineText, 'dot');
                     }
                     if (preg_match('/(?<=^|\s)я(?=\s|[.,!?:;]|$)/iu', $lineText)) {
-                        $actionableErrors[] = [ 'type' => 'Стилістика', 'message' => 'Знайдено "я", треба "ми".', 'location' => $currentSection, 'context' => mb_substr($lineText, 0, 50) ];
+                        $actionableErrors[] = ['type' => 'Стилістика', 'message' => 'Знайдено "я", треба "ми".', 'location' => $currentSection, 'context' => mb_substr($lineText, 0, 50)];
                     }
 
                     // Форматування (Тільки вступ -> джерела)
                     // Основний текст: від ВСТУПУ до списку джерел, без заголовків, таблиць і підписів.
-                    if ($isMainContent && !$isHeadingLine && !$inTable && !$isTocEntry && !$isCaption && mb_strlen($lineText) > 30
-                        && !self::isCodeFont(($props = $styles->paragraphProps($rawP))['font'])) {
+                    if (
+                        $isMainContent && !$isHeadingLine && !$inTable && !$isTocEntry && !$isCaption && mb_strlen($lineText) > 30
+                        && !self::isCodeFont(($props = $styles->paragraphProps($rawP))['font'])
+                    ) {
                         $bodyParagraphsChecked++;
                         $example = ['location' => $currentSection, 'context' => mb_substr($lineText, 0, 50)];
                         $countsBefore = array_map('count', $bodyViolations);
@@ -629,8 +641,8 @@ class NormControlController extends Controller
                     ],
                     'mainFont' => $mainFont,
                     'mainFontShare' => $mainFontShare,
-                    'page' => count(array_filter($actionableErrors, fn ($e) => preg_match('/Поля|Сторінка|Нумерація/u', $e['type']))),
-                    'structure' => ['found' => count(array_filter($requiredParts)), 'total' => count($requiredParts), 'missing' => array_keys(array_filter($requiredParts, fn ($ok) => !$ok))],
+                    'page' => count(array_filter($actionableErrors, fn($e) => preg_match('/Поля|Сторінка|Нумерація/u', $e['type']))),
+                    'structure' => ['found' => count(array_filter($requiredParts)), 'total' => count($requiredParts), 'missing' => array_keys(array_filter($requiredParts, fn($ok) => !$ok))],
                     'citations' => $citations->stats(),
                     'errors' => count($actionableErrors),
                 ],
@@ -690,7 +702,7 @@ class NormControlController extends Controller
             'token' => $token,
             'name' => pathinfo($fileName, PATHINFO_FILENAME) . '-виправлено.docx',
             'fixes' => $result['fixes'],
-            'manual' => count(array_filter($errors, fn ($e) => !in_array($e['type'], DocxFixer::FIXABLE_TYPES, true))),
+            'manual' => count(array_filter($errors, fn($e) => !in_array($e['type'], DocxFixer::FIXABLE_TYPES, true))),
         ];
     }
 
@@ -721,6 +733,7 @@ class NormControlController extends Controller
             return redirect()->route('norm-control.index')->withErrors(['document' => self::premiumMessage()]);
         }
 
+        self::purgeOldFixedFiles();
         $fixed = $request->session()->get('norm_control_fixed');
         $path = $fixed ? self::FIXED_DIR . "/{$fixed['token']}.docx" : null;
         if (!$path || !Storage::disk('local')->exists($path)) {
@@ -728,7 +741,10 @@ class NormControlController extends Controller
                 ->withErrors(['document' => 'Виправлений файл не знайдено або минула доба. Перевірте роботу ще раз.']);
         }
 
-        return Storage::disk('local')->download($path, $fixed['name'], [
+        /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
+        $disk = Storage::disk('local');
+
+        return $disk->download($path, $fixed['name'], [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         ]);
     }

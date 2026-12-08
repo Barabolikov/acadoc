@@ -18,7 +18,7 @@ class FrontendAuthController extends Controller
             'email' => ['required', 'email'],
             'password' => ['required'],
             Turnstile::FIELD => ['required', new Turnstile],
-        ], [Turnstile::FIELD.'.required' => 'Підтвердіть, що ви не робот.']);
+        ], [Turnstile::FIELD . '.required' => 'Підтвердіть, що ви не робот.']);
         $credentials = $request->only('email', 'password');
 
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
@@ -48,7 +48,7 @@ class FrontendAuthController extends Controller
             'requested_role' => ['required', 'in:student,teacher'],
             Turnstile::FIELD => ['required', new Turnstile],
         ], [
-            Turnstile::FIELD.'.required' => 'Підтвердіть, що ви не робот.',
+            Turnstile::FIELD . '.required' => 'Підтвердіть, що ви не робот.',
             'name.required' => 'Вкажіть прізвище та ім\'я.',
             'email.required' => 'Вкажіть електронну пошту.',
             'email.email' => 'Електронна пошта має неправильний формат.',

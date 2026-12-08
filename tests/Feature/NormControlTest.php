@@ -39,7 +39,7 @@ class NormControlTest extends TestCase
             $this->p('Отже, можна зробити висновок, що система відповідає поставленим вимогам.'),
         ]));
 
-        $response->assertViewHas('structure', fn (array $s) => $s['conclusionsIndex'] === -1);
+        $response->assertViewHas('structure', fn(array $s) => $s['conclusionsIndex'] === -1);
     }
 
     public function test_detects_size_spacing_and_alignment_inherited_from_style(): void
@@ -114,7 +114,7 @@ class NormControlTest extends TestCase
 
         $sizeErrors = array_values(array_filter(
             $response->viewData('actionableErrors'),
-            fn ($e) => $e['type'] === 'Форматування (Шрифт)',
+            fn($e) => $e['type'] === 'Форматування (Шрифт)',
         ));
 
         $this->assertCount(6, $sizeErrors); // 5 прикладів + підсумок
@@ -133,8 +133,8 @@ class NormControlTest extends TestCase
     public function test_resolves_theme_font(): void
     {
         $theme = '<?xml version="1.0"?><a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:themeElements><a:fontScheme name="Office">'
-            .'<a:majorFont><a:latin typeface="Calibri Light"/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/></a:minorFont>'
-            .'</a:fontScheme></a:themeElements></a:theme>';
+            . '<a:majorFont><a:latin typeface="Calibri Light"/></a:majorFont><a:minorFont><a:latin typeface="Calibri"/></a:minorFont>'
+            . '</a:fontScheme></a:themeElements></a:theme>';
 
         $response = $this->check($this->document(
             [$this->p(self::BODY)],
@@ -183,7 +183,7 @@ class NormControlTest extends TestCase
     public function test_landscape_section_is_a4_and_its_margins_are_not_checked(): void
     {
         // Розрив розділу з альбомною сторінкою для широкої таблиці
-        $landscapeBreak = '<w:p><w:pPr>'.$this->sectPr([20, 10, 20, 30]).'</w:pPr></w:p>';
+        $landscapeBreak = '<w:p><w:pPr>' . $this->sectPr([20, 10, 20, 30]) . '</w:pPr></w:p>';
         $lastSection = $this->sectPr([20, 10, 20, 30], '', false, true);
         $lastSection = str_replace('w:top="1134"', 'w:top="300"', $lastSection);
 
@@ -195,10 +195,10 @@ class NormControlTest extends TestCase
 
     public function test_margin_errors_name_the_section_in_multi_section_documents(): void
     {
-        $firstSection = '<w:p><w:pPr>'.$this->sectPr([20, 10, 20, 30]).'</w:pPr></w:p>';
+        $firstSection = '<w:p><w:pPr>' . $this->sectPr([20, 10, 20, 30]) . '</w:pPr></w:p>';
         $response = $this->check($this->document([$firstSection, $this->p(self::BODY)], self::GOOD_STYLE, ['sectPr' => $this->sectPr([20, 10, 20, 20], '')]));
 
-        $errors = array_values(array_filter($response->viewData('actionableErrors'), fn ($e) => $e['type'] === 'Форматування (Поля)'));
+        $errors = array_values(array_filter($response->viewData('actionableErrors'), fn($e) => $e['type'] === 'Форматування (Поля)'));
         $this->assertCount(1, $errors);
         $this->assertSame('Розділи документа: 2', $errors[0]['location']);
     }
@@ -255,7 +255,7 @@ class NormControlTest extends TestCase
             ['intro' => [$this->p('ЗМІСТ', '<w:jc w:val="center"/>'), $this->p('ВСТУП', '<w:jc w:val="center"/>')]],
         ));
 
-        $errors = array_values(array_filter($response->viewData('actionableErrors'), fn ($e) => $e['type'] === 'Оформлення (Нова сторінка)'));
+        $errors = array_values(array_filter($response->viewData('actionableErrors'), fn($e) => $e['type'] === 'Оформлення (Нова сторінка)'));
         $this->assertSame(['ВСТУП', 'РОЗДІЛ 1 АНАЛІЗ ПРЕДМЕТНОЇ ОБЛАСТІ'], array_column($errors, 'location'));
     }
 
@@ -265,13 +265,13 @@ class NormControlTest extends TestCase
         $response = $this->check($this->document([
             $this->p(self::BODY),
             // розрив у тому самому абзаці перед текстом
-            '<w:p><w:pPr>'.$center.'</w:pPr><w:r><w:br w:type="page"/></w:r><w:r><w:t>РОЗДІЛ 1 АНАЛІЗ</w:t></w:r></w:p>',
+            '<w:p><w:pPr>' . $center . '</w:pPr><w:r><w:br w:type="page"/></w:r><w:r><w:t>РОЗДІЛ 1 АНАЛІЗ</w:t></w:r></w:p>',
             $this->p(self::BODY),
             // стиль «Заголовок 1» з «З нової сторінки»
             $this->p('РОЗДІЛ 2 ПРОЄКТУВАННЯ', '<w:pStyle w:val="Heading1"/>'),
             $this->p(self::BODY),
             // розрив розділу (наступна сторінка)
-            '<w:p><w:pPr>'.$this->sectPr().'</w:pPr></w:p>',
+            '<w:p><w:pPr>' . $this->sectPr() . '</w:pPr></w:p>',
             $this->p('ВИСНОВКИ', $center),
         ]));
 
@@ -280,8 +280,8 @@ class NormControlTest extends TestCase
 
     public function test_toc_entries_are_not_checked_for_new_page(): void
     {
-        $tocEntry = fn (string $title) => '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> PAGEREF _Toc1 \h </w:instrText></w:r>'
-            .'<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>'.$title.'</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>';
+        $tocEntry = fn(string $title) => '<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> PAGEREF _Toc1 \h </w:instrText></w:r>'
+            . '<w:r><w:fldChar w:fldCharType="separate"/></w:r><w:r><w:t>' . $title . '</w:t></w:r><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>';
 
         $response = $this->check($this->document([], self::GOOD_STYLE, ['intro' => [
             $this->p('ЗМІСТ', '<w:jc w:val="center"/>'),
@@ -298,7 +298,7 @@ class NormControlTest extends TestCase
 
     private function withReferences(array $bodyParagraphs, int $referencesCount): string
     {
-        $entries = array_map(fn ($i) => $this->p("Автор $i. Назва джерела номер $i. Київ, 2024. 120 с."), range(1, $referencesCount));
+        $entries = array_map(fn($i) => $this->p("Автор $i. Назва джерела номер $i. Київ, 2024. 120 с."), range(1, $referencesCount));
 
         return $this->document([
             ...$bodyParagraphs,
@@ -372,7 +372,7 @@ class NormControlTest extends TestCase
     {
         // Рамка ЄСКД з шифром документа — текстове поле, прив'язане до абзацу заголовка
         $frame = '<w:r><w:pict><v:shape><v:textbox><w:txbxContent><w:p><w:pPr><w:jc w:val="left"/></w:pPr><w:r><w:t>КР-121.00.000 ПЗ</w:t></w:r></w:p></w:txbxContent></v:textbox></v:shape></w:pict></w:r>';
-        $heading = '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>'.$frame.'<w:r><w:t>РОЗДІЛ 1 АНАЛІЗ</w:t></w:r></w:p>';
+        $heading = '<w:p><w:pPr><w:jc w:val="center"/></w:pPr>' . $frame . '<w:r><w:t>РОЗДІЛ 1 АНАЛІЗ</w:t></w:r></w:p>';
 
         $response = $this->check($this->document([$this->p(self::BODY), $this->pageBreak(), $heading, $this->p(self::BODY)]));
 
@@ -432,8 +432,18 @@ class NormControlTest extends TestCase
         }
 
         $text = html_entity_decode(strip_tags(str_replace('</w:p>', "\n", $zip->getFromName('word/document.xml'))));
-        foreach (['Звіт нормоконтролю роботи', '1. Робота', '2. Показники', '3. Зауваження', '4. Рішення нормоконтролера',
-            'Вирівнювання по лівому краю (треба по ширині)', 'Порівняння A & B: значення <x>', 'Підпис нормоконтролера та дата'] as $expected) {
+        foreach (
+            [
+                'Звіт нормоконтролю роботи',
+                '1. Робота',
+                '2. Показники',
+                '3. Зауваження',
+                '4. Рішення нормоконтролера',
+                'Вирівнювання по лівому краю (треба по ширині)',
+                'Порівняння A & B: значення <x>',
+                'Підпис нормоконтролера та дата'
+            ] as $expected
+        ) {
             $this->assertStringContainsString($expected, $text);
         }
         $this->assertStringContainsString('NUMPAGES', $zip->getFromName('word/footer1.xml'));
@@ -497,8 +507,19 @@ class NormControlTest extends TestCase
         $after = array_column($this->check($fixedPath)->viewData('actionableErrors'), 'type');
 
         // Помилки, які виправляє сервіс, були — і зникли
-        foreach (['Форматування (Шрифт)', 'Форматування (Гарнітура)', 'Форматування (Інтервал)', 'Форматування (Вирівнювання)',
-            'Форматування (Абзац)', 'Форматування (Сторінка)', 'Форматування (Поля)', 'Оформлення (Заголовки)', 'Оформлення (Нова сторінка)'] as $type) {
+        foreach (
+            [
+                'Форматування (Шрифт)',
+                'Форматування (Гарнітура)',
+                'Форматування (Інтервал)',
+                'Форматування (Вирівнювання)',
+                'Форматування (Абзац)',
+                'Форматування (Сторінка)',
+                'Форматування (Поля)',
+                'Оформлення (Заголовки)',
+                'Оформлення (Нова сторінка)'
+            ] as $type
+        ) {
             $this->assertContains($type, $before);
             $this->assertNotContains($type, $after, "Лишилася помилка типу «{$type}»");
         }
@@ -516,6 +537,22 @@ class NormControlTest extends TestCase
         $this->assertCount(1, Storage::disk('local')->allFiles());
     }
 
+    public function test_opening_norm_control_removes_expired_fixed_documents(): void
+    {
+        Storage::fake('local');
+        $disk = Storage::disk('local');
+        $disk->put('fixed/expired.docx', 'expired');
+        $disk->put('fixed/current.docx', 'current');
+        touch($disk->path('fixed/expired.docx'), now()->subDay()->subMinute()->timestamp);
+
+        $this->actingAs($this->userWithRole(User::ROLE_STUDENT))
+            ->get(route('norm-control.index'))
+            ->assertOk();
+
+        $this->assertFalse($disk->exists('fixed/expired.docx'));
+        $this->assertTrue($disk->exists('fixed/current.docx'));
+    }
+
     // --- Підписи рисунків і таблиць, посилання на них ---
 
     private function figure(): string
@@ -525,7 +562,7 @@ class NormControlTest extends TestCase
 
     private function tableXml(): string
     {
-        return '<w:tbl><w:tblPr/><w:tr><w:tc>'.$this->p('Модуль обліку').'</w:tc></w:tr></w:tbl>';
+        return '<w:tbl><w:tblPr/><w:tr><w:tc>' . $this->p('Модуль обліку') . '</w:tc></w:tr></w:tbl>';
     }
 
     public function test_correct_captions_and_references_pass(): void
@@ -564,9 +601,12 @@ class NormControlTest extends TestCase
     {
         $response = $this->check($this->document([
             $this->p('Інтерфейс показано на рис. 1.1 і рис. 1.5, а головне вікно описано нижче.'),
-            $this->figure(), $this->p('Рисунок 1.1 – Вікно входу'),
-            $this->figure(), $this->p('Рисунок 1.1 – Головне вікно'),
-            $this->figure(), $this->p('Рисунок 1.3 – Налаштування'),
+            $this->figure(),
+            $this->p('Рисунок 1.1 – Вікно входу'),
+            $this->figure(),
+            $this->p('Рисунок 1.1 – Головне вікно'),
+            $this->figure(),
+            $this->p('Рисунок 1.3 – Налаштування'),
         ]));
 
         $this->assertSame([
@@ -621,9 +661,9 @@ class NormControlTest extends TestCase
 
     private function formula(string $math, string $number = ''): string
     {
-        $num = $number !== '' ? '<w:r><w:tab/><w:t>'.$number.'</w:t></w:r>' : '';
+        $num = $number !== '' ? '<w:r><w:tab/><w:t>' . $number . '</w:t></w:r>' : '';
 
-        return '<w:p><m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:r><m:t>'.$math.'</m:t></m:r></m:oMath>'.$num.'</w:p>';
+        return '<w:p><m:oMath xmlns:m="http://schemas.openxmlformats.org/officeDocument/2006/math"><m:r><m:t>' . $math . '</m:t></m:r></m:oMath>' . $num . '</w:p>';
     }
 
     public function test_correct_formulas_pass(): void
@@ -686,9 +726,9 @@ class NormControlTest extends TestCase
     /** Рамка ЄСКД: група фігур з текстовими полями, прив'язана до абзацу ЗМІСТ */
     private function framedContents(array $items): string
     {
-        $boxes = implode('', array_map(fn ($t) => '<v:shape><v:textbox><w:txbxContent><w:p><w:r><w:t>'.$t.'</w:t></w:r></w:p></w:txbxContent></v:textbox></v:shape>', $items));
+        $boxes = implode('', array_map(fn($t) => '<v:shape><v:textbox><w:txbxContent><w:p><w:r><w:t>' . $t . '</w:t></w:r></w:p></w:txbxContent></v:textbox></v:shape>', $items));
 
-        return '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:pict><v:group>'.$boxes.'</v:group></w:pict></w:r><w:r><w:t>ЗМІСТ</w:t></w:r></w:p>';
+        return '<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:pict><v:group>' . $boxes . '</v:group></w:pict></w:r><w:r><w:t>ЗМІСТ</w:t></w:r></w:p>';
     }
 
     private function thesis(?array $frame): string
@@ -708,8 +748,27 @@ class NormControlTest extends TestCase
         ])]);
     }
 
-    private const FRAME = ['Змн.', 'Арк.', '№ докум.', 'Підпис', 'Дата', 'КР.121.741.26.ПЗ', 'Розро б.', 'Петренко І.О.', 'Перевір.', 'Коваленко О.М.',
-        'Реценз.', 'Н. Контр.', 'Коваленко О.М.', 'Затверд.', '« Система обліку кадрів »', 'Літ.', 'Аркушів', '4 0', 'КІПФК СумДУ'];
+    private const FRAME = [
+        'Змн.',
+        'Арк.',
+        '№ докум.',
+        'Підпис',
+        'Дата',
+        'КР.121.741.26.ПЗ',
+        'Розро б.',
+        'Петренко І.О.',
+        'Перевір.',
+        'Коваленко О.М.',
+        'Реценз.',
+        'Н. Контр.',
+        'Коваленко О.М.',
+        'Затверд.',
+        '« Система обліку кадрів »',
+        'Літ.',
+        'Аркушів',
+        '4 0',
+        'КІПФК СумДУ'
+    ];
 
     public function test_correct_frame_passes(): void
     {
@@ -718,12 +777,25 @@ class NormControlTest extends TestCase
 
     public function test_frame_errors(): void
     {
-        $frame = ['Змн.', 'Арк.', '№ докум.', 'Підпис', 'Дата', 'Схема',     // немає шифру
-            'Розроб.', 'Петренко О.І.',                                     // переставлені ініціали
-            'Перевір.', 'Коваленко О.М.', 'Реценз.',
+        $frame = [
+            'Змн.',
+            'Арк.',
+            '№ докум.',
+            'Підпис',
+            'Дата',
+            'Схема',     // немає шифру
+            'Розроб.',
+            'Петренко О.І.',                                     // переставлені ініціали
+            'Перевір.',
+            'Коваленко О.М.',
+            'Реценз.',
             'Н. Контр.',                                                   // не заповнено
-            'Затверд.', 'Інша тема роботи',                                // не та тема
-            'Літ.', 'Аркушів', 'КІПФК СумДУ'];                              // немає кількості аркушів
+            'Затверд.',
+            'Інша тема роботи',                                // не та тема
+            'Літ.',
+            'Аркушів',
+            'КІПФК СумДУ'
+        ];                              // немає кількості аркушів
 
         $this->assertSame([
             'В основному написі не заповнено «Н. контр.»',
@@ -762,7 +834,8 @@ class NormControlTest extends TestCase
     private function upload(User $user, string $docxPath)
     {
         return $this->actingAs($user)->post(route('norm-control.process'), [
-            'document' => new UploadedFile($docxPath, 'robota.docx', null, null, true), ...self::CAPTCHA,
+            'document' => new UploadedFile($docxPath, 'robota.docx', null, null, true),
+            ...self::CAPTCHA,
         ]);
     }
 
@@ -852,7 +925,7 @@ class NormControlTest extends TestCase
     {
         return array_values(array_filter(
             $response->viewData('actionableErrors'),
-            fn ($e) => in_array($e['type'], ['Форматування (Шрифт)', 'Форматування (Інтервал)', 'Форматування (Вирівнювання)', 'Форматування (Абзац)'], true),
+            fn($e) => in_array($e['type'], ['Форматування (Шрифт)', 'Форматування (Інтервал)', 'Форматування (Вирівнювання)', 'Форматування (Абзац)'], true),
         ));
     }
 
@@ -868,7 +941,7 @@ class NormControlTest extends TestCase
     {
         return array_column(array_filter(
             $response->viewData('actionableErrors'),
-            fn ($e) => $e['type'] === $type,
+            fn($e) => $e['type'] === $type,
         ), 'message');
     }
 
@@ -880,11 +953,11 @@ class NormControlTest extends TestCase
     /** Розділ документа: А4, поля в мм (верхнє, праве, нижнє, ліве), посилання на колонтитули. */
     private function sectPr(array $marginsMm = [20, 10, 20, 30], string $refs = '<w:headerReference w:type="default" r:id="rIdH"/>', bool $titlePg = true, bool $landscape = false): string
     {
-        [$top, $right, $bottom, $left] = array_map(fn ($mm) => (int) round($mm * 56.7), $marginsMm);
+        [$top, $right, $bottom, $left] = array_map(fn($mm) => (int) round($mm * 56.7), $marginsMm);
         $size = $landscape ? '<w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/>' : '<w:pgSz w:w="11906" w:h="16838"/>';
 
         return "<w:sectPr>$refs$size<w:pgMar w:top=\"$top\" w:right=\"$right\" w:bottom=\"$bottom\" w:left=\"$left\" w:header=\"709\" w:footer=\"709\" w:gutter=\"0\"/>"
-            .($titlePg ? '<w:titlePg/>' : '').'</w:sectPr>';
+            . ($titlePg ? '<w:titlePg/>' : '') . '</w:sectPr>';
     }
 
     /** Колонтитул із полем PAGE, вирівняним як $jc */
@@ -893,8 +966,8 @@ class NormControlTest extends TestCase
         $w = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
 
         return "<?xml version=\"1.0\" encoding=\"UTF-8\"?><w:$kind $w><w:p><w:pPr><w:jc w:val=\"$jc\"/></w:pPr>"
-            .'<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE   \* MERGEFORMAT </w:instrText></w:r>'
-            ."<w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:p></w:$kind>";
+            . '<w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText xml:space="preserve"> PAGE   \* MERGEFORMAT </w:instrText></w:r>'
+            . "<w:r><w:fldChar w:fldCharType=\"separate\"/></w:r><w:r><w:t>2</w:t></w:r><w:r><w:fldChar w:fldCharType=\"end\"/></w:r></w:p></w:$kind>";
     }
 
     /**
@@ -918,16 +991,16 @@ class NormControlTest extends TestCase
 
         $fonts = isset($normal['font']) ? "<w:rFonts {$normal['font']}/>" : '';
         $styles = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?><w:styles $ns>"
-            .'<w:docDefaults><w:rPrDefault><w:rPr><w:sz w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults>'
-            .'<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/>'
-            ."<w:pPr><w:spacing w:line=\"{$normal['line']}\" w:lineRule=\"auto\"/><w:ind w:firstLine=\"{$normal['ind']}\"/><w:jc w:val=\"{$normal['jc']}\"/></w:pPr>"
-            ."<w:rPr>$fonts<w:sz w:val=\"{$normal['sz']}\"/></w:rPr></w:style>"
-            .'<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:pageBreakBefore/><w:jc w:val="center"/></w:pPr></w:style>'
-            .'</w:styles>';
+            . '<w:docDefaults><w:rPrDefault><w:rPr><w:sz w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults>'
+            . '<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/>'
+            . "<w:pPr><w:spacing w:line=\"{$normal['line']}\" w:lineRule=\"auto\"/><w:ind w:firstLine=\"{$normal['ind']}\"/><w:jc w:val=\"{$normal['jc']}\"/></w:pPr>"
+            . "<w:rPr>$fonts<w:sz w:val=\"{$normal['sz']}\"/></w:rPr></w:style>"
+            . '<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:pPr><w:pageBreakBefore/><w:jc w:val="center"/></w:pPr></w:style>'
+            . '</w:styles>';
 
         $rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
         $rels = '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
-            .'<Relationship Id="rIdStyles" Type="'.$rel.'/styles" Target="styles.xml"/>';
+            . '<Relationship Id="rIdStyles" Type="' . $rel . '/styles" Target="styles.xml"/>';
         $files = [];
         foreach ($parts as $id => [$kind, $xml]) {
             $rels .= "<Relationship Id=\"$id\" Type=\"$rel/$kind\" Target=\"$id.xml\"/>";
